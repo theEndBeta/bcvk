@@ -56,7 +56,7 @@ pub fn generate_virtiofs_mount_unit(
         // issues when accessing them as container storage for example.
         "ro,context=system_u:object_r:usr_t:s0"
     } else {
-        "rw"
+        "rw,context=system_u:object_r:usr_t:s0"
     };
 
     format!(
