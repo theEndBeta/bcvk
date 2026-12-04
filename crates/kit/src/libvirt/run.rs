@@ -526,16 +526,17 @@ pub fn run(global_opts: &crate::libvirt::LibvirtOptions, mut opts: LibvirtRunOpt
     println!("Using base disk image: {}", base_disk_path);
 
     // Phase 2: Clone the base disk to create a VM-specific disk (or use base directly if transient)
-    let disk_path = if opts.transient {
-        println!("Transient mode: using base disk directly with overlay");
-        base_disk_path
-    } else {
-        let cloned_disk =
-            crate::libvirt::base_disks::clone_from_base(&base_disk_path, &vm_name, connect_uri)
-                .with_context(|| "Failed to clone VM disk from base")?;
-        println!("Created VM disk: {}", cloned_disk);
-        cloned_disk
-    };
+    // let disk_path = if opts.transient {
+    //     println!("Transient mode: using base disk directly with overlay");
+    //     base_disk_path
+    // } else {
+    //     let cloned_disk =
+    //         crate::libvirt::base_disks::clone_from_base(&base_disk_path, &vm_name, connect_uri)
+    //             .with_context(|| "Failed to clone VM disk from base")?;
+    //     println!("Created VM disk: {}", cloned_disk);
+    //     cloned_disk
+    // };
+    let disk_path = base_disk_path;
 
     // Phase 3: Create libvirt domain
     println!("Creating libvirt domain...");

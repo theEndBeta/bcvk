@@ -31,7 +31,7 @@ pub fn find_or_create_base_disk(
         .take(16)
         .collect::<String>();
 
-    let base_disk_name = format!("bootc-base-{}.qcow2", short_hash);
+    let base_disk_name = format!("bootc-base-{}.raw", short_hash);
 
     // Get storage pool path
     let pool_path = super::run::get_libvirt_storage_pool_path(connect_uri)?;
@@ -90,7 +90,7 @@ fn create_base_disk(
     // race to create the same base disk
     let temp_file = tempfile::Builder::new()
         .prefix(&format!("{}.", base_disk_path.file_stem().unwrap()))
-        .suffix(".tmp.qcow2")
+        .suffix(".tmp.raw")
         .tempfile_in(base_disk_path.parent().unwrap())
         .with_context(|| {
             format!(
@@ -114,7 +114,7 @@ fn create_base_disk(
                 .root_size
                 .clone()
                 .or(Some(super::LIBVIRT_DEFAULT_DISK_SIZE.to_string())),
-            format: Format::Qcow2, // Use qcow2 for CoW cloning
+            format: Format::Raw, // Use qcow2 for CoW cloning
             common: CommonVmOpts {
                 memory: crate::common_opts::MemoryOpts {
                     memory: super::LIBVIRT_DEFAULT_MEMORY.to_string(),
@@ -200,7 +200,7 @@ pub fn clone_from_base(
     let pool_path = super::run::get_libvirt_storage_pool_path(connect_uri)?;
 
     // Use predictable disk name
-    let vm_disk_name = format!("{}.qcow2", vm_name);
+    let vm_disk_name = format!("{}.raw", vm_name);
     let vm_disk_path = pool_path.join(&vm_disk_name);
 
     // Refresh the storage pool so libvirt knows about all files
