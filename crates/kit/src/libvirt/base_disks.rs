@@ -265,7 +265,7 @@ pub fn clone_from_base(
         &vm_disk_name,
         &virtual_size.to_string(),
         "--format",
-        "qcow2",
+        "raw", // TODO: replace this with --format option
         "--backing-vol",
         base_disk_filename,
         "--backing-vol-format",
