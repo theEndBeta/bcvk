@@ -192,7 +192,7 @@ fn create_base_disk(
 ///
 /// Uses predictable disk name: `{vm_name}.qcow2`
 /// If the disk already exists, it will be deleted using `virsh vol-delete` first.
-pub fn clone_from_base(
+pub fn _clone_from_base(
     base_disk_path: &Utf8Path,
     vm_name: &str,
     connect_uri: Option<&str>,
