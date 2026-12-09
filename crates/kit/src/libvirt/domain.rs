@@ -546,21 +546,34 @@ impl DomainBuilder {
 
         // Graphical console (SPICE) for virt-manager access
         if self.graphical_console {
-            writer.start_element("graphics", &[("type", "spice"), ("autoport", "yes")])?;
-            writer.write_empty_element("listen", &[("type", "address")])?;
+            writer.start_element("graphics", &[("type", "vnc"), ("autoport", "yes")])?;
+            writer
+                .write_empty_element("listen", &[("type", "address"), ("address", "127.0.0.1")])?;
+            writer.end_element("graphics")?;
+            writer.start_element("graphics", &[("type", "egl-headless")])?;
+            writer.write_empty_element("gl", &[("rendernode", "/dev/dri/renderD128")])?;
             writer.end_element("graphics")?;
             writer.start_element("video", &[])?;
-            writer.write_empty_element(
+            writer.start_element(
                 "model",
-                &[("type", "virtio"), ("heads", "1"), ("primary", "yes")],
+                &[
+                    ("type", "virtio"),
+                    ("heads", "1"),
+                    ("primary", "yes"),
+                    ("blob", "on"),
+                    // ("device", "virtio-vga-gl"),
+                ],
             )?;
+            writer.write_empty_element("acceleration", &[("accel3d", "yes")])?;
+            writer.end_element("model")?;
+            writer.write_empty_element("alias", &[("name", "video0")])?;
             writer.end_element("video")?;
-            writer.start_element("channel", &[("type", "spicevmc")])?;
-            writer.write_empty_element(
-                "target",
-                &[("type", "virtio"), ("name", "com.redhat.spice.0")],
-            )?;
-            writer.end_element("channel")?;
+            // writer.start_element("channel", &[("type", "spicevmc")])?;
+            // writer.write_empty_element(
+            //     "target",
+            //     &[("type", "virtio"), ("name", "com.redhat.spice.0")],
+            // )?;
+            // writer.end_element("channel")?;
         }
 
         // Virtiofs filesystems
@@ -586,6 +599,27 @@ impl DomainBuilder {
         }
 
         writer.end_element("devices")?;
+
+        if self.graphical_console {
+            writer.start_element("qemu:override", &[])?;
+            writer.start_element("qemu:device", &[("alias", "video0")])?;
+            writer.start_element("qemu:frontend", &[])?;
+            writer.write_empty_element(
+                "qemu:property",
+                &[("name", "venus"), ("type", "bool"), ("value", "true")],
+            )?;
+            writer.write_empty_element(
+                "qemu:property",
+                &[
+                    ("name", "hostmem"),
+                    ("type", "unsigned"),
+                    ("value", "4294967296"),
+                ],
+            )?;
+            writer.end_element("qemu:frontend")?;
+            writer.end_element("qemu:device")?;
+            writer.end_element("qemu:override")?;
+        }
 
         // QEMU commandline section (if we have QEMU args or fw_cfg entries)
         if !self.qemu_args.is_empty() || !self.fw_cfg_entries.is_empty() {
